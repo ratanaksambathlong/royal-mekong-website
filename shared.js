@@ -346,7 +346,19 @@ function frame(now) {
   // the pointer only steers the drawing while it is fully over the drawing: over the text column, the header or the
   // screen edge (where the drawing is cut off) the drawing carries on with its own idle movement, and glides back to the pointer when it returns
   const over = ptr.on && (kind === 'city' || (ptr.x >= VX + 14 && ptr.x <= W - 14 && ptr.y >= bar.offsetHeight));
-  const [tx, ty] = over ? [ptr.x, ptr.y] : scene.idle(now);
+  let [tx, ty] = over ? [ptr.x, ptr.y] : scene.idle(now);
+  // Handing over: when the pointer lets go or takes hold again, the drawing does not race to its new target. The target slides there from where
+  // the drawing is, softly at both ends: at about the drift's own pace when let go, quicker (but never a snap) when the pointer takes hold.
+  if (sp.held === undefined) { sx = tx; sy = ty; }                 // just opened: start on the idle path
+  if (over !== sp.held) {
+    const d = Math.hypot(tx - sx, ty - sy);
+    sp.held = over; sp.fx = sx; sp.fy = sy; sp.t0 = now;
+    sp.T = over ? Math.min(2000, d * 2.2) : Math.min(16000, Math.max(2500, d * 14));
+  }
+  if (now < sp.t0 + sp.T) {
+    const u = (now - sp.t0) / sp.T, e = u * u * u * (u * (u * 6 - 15) + 10);
+    tx = sp.fx + (tx - sp.fx) * e; ty = sp.fy + (ty - sp.fy) * e;
+  }
   sp.x = sx; sp.y = sy;
   glide(sp, 'x', tx, dt, 2.2, 0.01, 0.012); glide(sp, 'y', ty, dt, 2.2, 0.01, 0.012);
   sx = sp.x; sy = sp.y;
@@ -361,6 +373,7 @@ export function start(drawing, after = () => {}) {
     build();
     after(scene);
     if (scene) [sx, sy] = scene.idle(0);
+    sp.held = undefined;
     if (reduce) still();
   };
   show();

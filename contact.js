@@ -1,4 +1,4 @@
-import { svg, reduce, el, r1, r2, rng, lights, aim, glide, route, dots, drive, W, H, VX, touched, bar, start, foot } from './shared.js?v=33';
+import { svg, reduce, el, r1, r2, rng, lights, aim, glide, route, dots, drive, W, H, VX, touched, bar, start, foot } from './shared.js?v=34';
 
 // Contact: stylized street map. Not to scale.
 function location(L0) {
@@ -787,8 +787,8 @@ if (!reduce && foot) {
     if (near && !wasNear) sy = curY;
     wasNear = near;
     SL.y = sy; SL.w = w;
-    glide(SL, 'y', py, dt, 0.35, 0.0015, 0.01); sy = SL.y;
-    glide(SL, 'w', near ? 1 : 0, dt, 0.004, 0.000012, 0.008); w = SL.w;
+    glide(SL, 'y', py, dt, 0.12, 0.0003, 0.006); sy = SL.y;
+    glide(SL, 'w', near ? 1 : 0, dt, near ? 0.002 : 0.0007, 0.000004, 0.004); w = SL.w;
     const y = curY = idleY + (sy - idleY) * w;
     const P = drawn + (1 - drawn) * w, op = fade + (1 - fade) * w, tk = lit + (1 - lit) * w;
     sight.setAttribute('d', `M${X0} ${Y0}L${(X0 + (X1 - X0) * P).toFixed(1)} ${(Y0 + (y - Y0) * P).toFixed(1)}`);

@@ -1,4 +1,4 @@
-import { reduce, el, r1, rng, hash, seg, lights, aim, glide, route, dots, drive, spread, W, H, ptr, start } from './shared.js?v=33';
+import { reduce, el, r1, rng, hash, seg, lights, aim, glide, route, dots, drive, spread, W, H, ptr, start } from './shared.js?v=34';
 
 // Home: isometric wireframe city
 function city(L) {
@@ -160,7 +160,7 @@ function city(L) {
             const ex = px - cx, ey = py - cy, w = Math.exp(-(ex * ex + ey * ey) / 30);
             if (w > 0.05) { const df = Math.atan2(Math.sin(Math.atan2(ey, ex) - sway), Math.cos(Math.atan2(ey, ex) - sway)); tgt = sway + df * w * 0.8; }
           }
-          if (reduce) c.th = tgt; else glide(c, 'th', tgt, dt, 0.0012, 0.000004, 0.004);
+          if (reduce) c.th = tgt; else glide(c, 'th', tgt, dt, 0.0005, 0.0000008, 0.003);
           const th = c.th;
           const hk = (20 + (reduce ? 0 : 3 * Math.sin(t * 0.0007 + c.ph))) * S;
           if (Math.abs(h - c.h) > 0.1 || Math.abs(th - c.thd) > 0.002 || Math.abs(hk - c.hk) > 0.15) { c.h = h; c.thd = th; c.hk = hk; c.n.setAttribute('d', crane(c, h)); }

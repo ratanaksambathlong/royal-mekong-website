@@ -1,4 +1,4 @@
-import { reduce, el, r1, seg, lights, aim, glide, W, H, VX, ptr, start } from './shared.js?v=33';
+import { reduce, el, r1, seg, lights, aim, glide, W, H, VX, ptr, start } from './shared.js?v=34';
 
 // Equipment: a construction site seen from above. A haul road loops round a building going up; a tower
 // crane (always orange) swings over it and follows the pointer; dump trucks and a water tanker drive the
@@ -110,7 +110,8 @@ function worksite(L) {
   const setCrane = (t, dt, live) => {
     let th = Math.PI + 0.42 * Math.sin(t * 0.0003), tq = 0.6 + 0.2 * Math.sin(t * 0.0005);
     // only a pointer over the circle the jib can reach (or just beside it) steers it; anywhere else it idles
-    if (live && ptr.on && Math.hypot(ptr.x - mx, ptr.y - my) < J + 24 * s) {
+    const held = live && ptr.on && Math.hypot(ptr.x - mx, ptr.y - my) < J + 24 * s;
+    if (held) {
       const dd = Math.hypot(ptr.x - mx, ptr.y - my);
       th = Math.atan2(ptr.y - my, ptr.x - mx);
       tq = Math.max(0.3, Math.min(0.95, dd / J));
@@ -118,8 +119,8 @@ function worksite(L) {
     if (dt) {
       // eased with a speed limit and a gentle start and stop, so it never snaps (also when the pointer leaves)
       let dth = th - CR.a; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
-      glide(CR, 'a', CR.a + dth, dt, 0.0016, 0.000006, 0.006);
-      glide(CR, 'q', tq, dt, 0.0008, 0.000004, 0.004);
+      glide(CR, 'a', CR.a + dth, dt, held ? 0.0005 : 0.00026, 0.0000008, 0.003);   // a tower crane turns slowly: 29 degrees a second at most, 15 when let go
+      glide(CR, 'q', tq, dt, held ? 0.0003 : 0.00015, 0.0000006, 0.003);
       cTh = CR.a; cQ = CR.q;
     } else { cTh = CR.a = th; cQ = CR.q = tq; CR._va = CR._vq = 0; }
     const [tx, ty] = reach(cTh, J);
@@ -153,8 +154,9 @@ function worksite(L) {
     if (live) {
       // excavator: turns slowly, or towards the pointer when it is near
       let a = -0.6 + 0.9 * Math.sin(t * 0.0004);
-      if (ptr.on && Math.hypot(ptr.x - ex, ptr.y - ey) < 190) a = Math.atan2(ptr.y - ey, ptr.x - ex);
-      let d = a - EX.a; d = Math.atan2(Math.sin(d), Math.cos(d)); glide(EX, 'a', EX.a + d, dt || 16.7, 0.0014, 0.000005, 0.005); eA = EX.a;
+      const held = ptr.on && Math.hypot(ptr.x - ex, ptr.y - ey) < 190;
+      if (held) a = Math.atan2(ptr.y - ey, ptr.x - ex);
+      let d = a - EX.a; d = Math.atan2(Math.sin(d), Math.cos(d)); glide(EX, 'a', EX.a + d, dt || 16.7, held ? 0.0007 : 0.00035, 0.0000012, 0.003); eA = EX.a;
     } else eA = EX.a = -0.6;
     exg.setAttribute('transform', `translate(${r1(ex)} ${r1(ey)}) rotate(${r1(eA * 180 / Math.PI)})`);
     const len = rl1 - rl0, u = live ? ((t * 0.02 * s) / len) % 2 : 0.3, f = u < 1 ? u : 2 - u;

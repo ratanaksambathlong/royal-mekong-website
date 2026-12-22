@@ -1,4 +1,4 @@
-import { reduce, el, r1, rng, seg, glide, W, H, VX, start, foot } from './shared.js?v=33';
+import { reduce, el, r1, rng, seg, glide, W, H, VX, start, foot } from './shared.js?v=34';
 
 // About: blueprint elevation with a section line that follows the pointer
 function blueprint(L) {
@@ -86,7 +86,8 @@ if (!reduce && foot) {
   const craneFrame = (now) => {
     cr.raf = requestAnimationFrame(craneFrame);
     const dt = Math.min(100, now - cr.last || 16.7); cr.last = now;
-    glide(cr, 'x', cr.tx, dt, 0.3, 0.0013, 0.012); glide(cr, 'y', cr.ty, dt, 0.3, 0.0013, 0.012);
+    const v = cr.on ? 0.12 : 0.045, a = v / 500;                  // units a millisecond: unhurried to the pointer, slower still when let go
+    glide(cr, 'x', cr.tx, dt, v, a, 0.005); glide(cr, 'y', cr.ty, dt, v, a, 0.005);
     cable.setAttribute('d', `M${cr.x.toFixed(1)} 16V${cr.y.toFixed(1)}`);
     hook.setAttribute('x', (cr.x - 4).toFixed(1)); hook.setAttribute('y', cr.y.toFixed(1)); trolley.setAttribute('x', (cr.x - 4).toFixed(1));
     if (!cr.on && Math.abs(cr.x - 372) < 0.3 && Math.abs(cr.y - 78) < 0.3) {
@@ -139,8 +140,8 @@ if (!reduce && foot) {
     if (!D.on) D.tg = idle();
     let rest = true;
     for (let i = 0; i < 3; i++) {
-      const vm = VMAX[i] * RAD / 1000;
-      glide(D.cur, i, D.tg[i], dt, vm, vm / 220, 0.009);
+      const vm = VMAX[i] * RAD / 1000 * (D.on ? 0.5 : 0.25);        // slower when let go, so it settles back into its loop
+      glide(D.cur, i, D.tg[i], dt, vm, vm / 350, 0.006);
       if (Math.abs(D.tg[i] - D.cur[i]) > 0.5 * RAD) rest = false;
     }
     if (!D.on && rest) {                                  // back in step with the idle loop: hand over

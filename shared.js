@@ -45,6 +45,11 @@ export const glide = (o, k, tg, h, vmax, acc, gain) => {
   }
 };
 
+// Following a moving pointer: closes the same share of the gap every moment, so it keeps up at any mouse speed. tau: ms to close about two thirds of it.
+export const follow = (o, k, tg, dt, tau) => { const d = (tg - o[k]) * (1 - Math.exp(-dt / tau)); o[k] += d; o['_v' + k] = dt ? d / dt : 0; };
+// how closely to follow, ms after the pointer took hold: soft at first, then tight
+export const grip = ms => 40 + 210 * Math.exp(-ms / 180);
+
 // ---- traffic (Home, Services, Contact) ----
 // A car follows a route (a smooth line it drives along, round the roundabout where there is one) and never
 // disappears. It keeps its distance: behind another car on the same line it slows down; where two roads cross,
@@ -316,7 +321,7 @@ const still = () => {
 // Runs at the display's own refresh rate (60, 90, 120, 144 Hz and so on). Movement uses the real time
 // between frames, so it is equally fast at any rate. If a slow device starts missing frames, it draws every
 // second frame instead (and tries full rate again later), which looks steadier than stuttering.
-const sp = {};
+const sp = { px: 0, py: 0 };
 let last = 0, prev = 0, count = 0, late = 0, skip = 1, parity = 0, retryAt = 0, wait = 8000, refresh = 1000 / 60;
 const gaps = [];
 function frame(now) {
@@ -348,19 +353,20 @@ function frame(now) {
   const over = ptr.on && (kind === 'city' || (ptr.x >= VX + 14 && ptr.x <= W - 14 && ptr.y >= bar.offsetHeight));
   let [tx, ty] = over ? [ptr.x, ptr.y] : scene.idle(now);
   // Handing over: when the pointer lets go or takes hold again, the drawing does not race to its new target. The target slides there from where
-  // the drawing is, softly at both ends: at about the drift's own pace when let go, quicker (but never a snap) when the pointer takes hold.
+  // the drawing is, softly at both ends: at about the drift's own pace when let go, at the mouse's pace when the pointer takes hold.
   if (sp.held === undefined) { sx = tx; sy = ty; }                 // just opened: start on the idle path
   if (over !== sp.held) {
-    const d = Math.hypot(tx - sx, ty - sy);
-    sp.held = over; sp.fx = sx; sp.fy = sy; sp.t0 = now;
-    sp.T = over ? Math.min(2000, d * 2.2) : Math.min(16000, Math.max(2500, d * 14));
+    sp.held = over; sp.fx = sx; sp.fy = sy; sp.u = 0; sp.px = ptr.x; sp.py = ptr.y;
+    sp.T = over ? 2000 : Math.min(16000, Math.max(2500, Math.hypot(tx - sx, ty - sy) * 14));
   }
-  if (now < sp.t0 + sp.T) {
-    const u = (now - sp.t0) / sp.T, e = u * u * u * (u * (u * 6 - 15) + 10);
+  if (sp.u < 1) {                                                  // the faster the mouse moves, the sooner it has the drawing back
+    sp.u = Math.min(1, sp.u + Math.min(dt / 700, dt / sp.T + (over ? Math.hypot(ptr.x - sp.px, ptr.y - sp.py) / 900 : 0)));   // never in less than 0.7 s
+    const u = sp.u, e = u * u * u * (u * (u * 6 - 15) + 10);
     tx = sp.fx + (tx - sp.fx) * e; ty = sp.fy + (ty - sp.fy) * e;
   }
+  sp.px = ptr.x; sp.py = ptr.y;
   sp.x = sx; sp.y = sy;
-  glide(sp, 'x', tx, dt, 2.2, 0.01, 0.012); glide(sp, 'y', ty, dt, 2.2, 0.01, 0.012);
+  follow(sp, 'x', tx, dt, 40); follow(sp, 'y', ty, dt, 40);
   sx = sp.x; sy = sp.y;
   moveSpot(sx, sy);
   scene.update(sx, sy, now, dt, true);

@@ -621,26 +621,29 @@ function location(L0) {
 
 // ---- thin map lines on a canvas ----
 // Two canvases lie under the drawing: the grey lines, and an orange copy that only shows inside a spotlight that follows the pointer.
-// A line one screen pixel wide looks beaded on a slant, so lines are at least 1.5 pixels wide and paler by as much.
+// On a slant, a line one screen pixel wide looks beaded, and one a fraction of a pixel wider looks wiggly. So every line is a whole number of
+// screen pixels wide, two at least, and paler by as much. It is drawn at double detail and shrunk, which keeps it straight.
 function lineLayer(d) {
-  const dpr = window.devicePixelRatio || 1, left = Math.round(VX * dpr) / dpr, lw = Math.max(1, 1.5 / dpr);
+  const dpr = window.devicePixelRatio || 1, left = Math.round(VX * dpr) / dpr, lw = Math.max(2, Math.round(dpr)) / dpr;
   const wo = Math.max(1, Math.ceil((W - left) * dpr)), ho = Math.max(1, Math.ceil(H * dpr));
   const P = { e: new Path2D(d.e), c: d.c.map(([q, far]) => [new Path2D(q), far]), bd: new Path2D(d.bd), ho: new Path2D(d.ho) };
-  const mk = () => { const c = document.createElement('canvas'); c.width = wo; c.height = ho; return c; };
-  const grey = mk(), orange = mk(), lit = mk(), gx = grey.getContext('2d'), ox = orange.getContext('2d'), lx = lit.getContext('2d');
-  for (const c of [grey, lit]) {
-    c.setAttribute('aria-hidden', 'true');
-    Object.assign(c.style, { position: 'fixed', left: left + 'px', top: '0', width: wo / dpr + 'px', height: ho / dpr + 'px', pointerEvents: 'none' });
-    svg.before(c);
+  const ss = wo * ho * 4 > 16e6 ? 1 : 2;                           // very large screens: single detail, so the canvas stays within what browsers allow
+  const mk = (k = 1) => { const c = document.createElement('canvas'); c.width = wo * k; c.height = ho * k; return c; };
+  const big = mk(ss), c = big.getContext('2d'), grey = mk(), orange = mk(), lit = mk(), gx = grey.getContext('2d'), ox = orange.getContext('2d'), lx = lit.getContext('2d');
+  for (const k of [grey, lit]) {
+    k.setAttribute('aria-hidden', 'true');
+    Object.assign(k.style, { position: 'fixed', left: left + 'px', top: '0', width: wo / dpr + 'px', height: ho / dpr + 'px', pointerEvents: 'none' });
+    svg.before(k);
   }
   const col = {}, st = { z: 1, x: 0, y: 0, sx: null, sy: 0, r: 0, on: true, have: false };
   const style = () => {
     const cs = getComputedStyle(document.documentElement);
     col.ink = 'rgb(' + cs.getPropertyValue('--ink-rgb').trim() + ')'; col.acc = cs.getPropertyValue('--accent').trim() || '#f77b1b';
   };
-  const render = (c, color, a) => {                                 // a: how strong the street edges, road marks, buildings and head office are
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, wo, ho);
-    c.setTransform(dpr * st.z, 0, 0, dpr * st.z, dpr * (st.x - left), dpr * st.y);
+  const render = (to, color, a) => {                                // a: how strong the street edges, road marks, buildings and head office are
+    const k = dpr * ss;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, big.width, big.height);
+    c.setTransform(k * st.z, 0, 0, k * st.z, k * (st.x - left), k * st.y);
     c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = lw / st.z; c.strokeStyle = color;   // a line keeps its width on screen when zoomed
     c.globalAlpha = a[0] / lw; c.stroke(P.e);
     c.globalAlpha = a[1] / lw; c.setLineDash([d.dash, d.dash]);     // road marks are fixed to the ground: they grow with the map and never slide
@@ -649,6 +652,7 @@ function lineLayer(d) {
     c.globalAlpha = a[2] / lw; c.stroke(P.bd);
     if (a[3]) { c.globalAlpha = a[3] / lw; c.stroke(P.ho); }
     c.globalAlpha = 1;
+    to.setTransform(1, 0, 0, 1, 0, 0); to.clearRect(0, 0, wo, ho); to.drawImage(big, 0, 0, wo, ho);
   };
   // the orange copy shows only inside the spotlight: full in the middle, 55% at half way, nothing at the edge
   const light = () => {

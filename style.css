@@ -39,7 +39,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* the drawing behind each page (built by script.js) */
+/* the drawing behind each page (built by each page's own script) */
 #bg {
   position: fixed; inset: 0;
   width: 100%; height: 100%;
@@ -70,8 +70,6 @@ body {
 #bg .hit { fill: transparent; stroke: none; pointer-events: all; }
 #bg .ring { stroke-width: 1.6; }
 #bg .grown { transition: stroke 0.9s ease, stroke-opacity 0.9s ease; }
-#bg .plotfx { opacity: 0; transition: opacity 0.3s ease; }
-#bg .plotfx.on { opacity: 1; }
 /* Services: the band of the hovered service lights up softly (eases in and out, also with reduced motion) */
 #bg .zhl { fill: var(--accent); fill-opacity: 0; stroke: var(--accent); stroke-opacity: 0; stroke-width: 1; transition: fill-opacity 0.5s ease, stroke-opacity 0.5s ease; pointer-events: none; }
 #bg .zhl.on { fill-opacity: 0.06; stroke-opacity: 0.22; }
@@ -79,8 +77,6 @@ body {
 :root[data-theme="dark"] #bg .zhl.on { fill-opacity: 0.1; }
 #bg .zlbl { transition: fill-opacity 0.5s ease; }
 #bg .zlbl.on { fill-opacity: 0.95; }
-#bg .hatchln { transition: stroke-opacity 0.3s ease; }
-#bg .hatchln.on { stroke-opacity: 0.55; }
 #bg .beam { display: none; }   /* car lights: dark mode only */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #bg .beam { display: inline; } }
 :root[data-theme="dark"] #bg .beam { display: inline; }
@@ -223,7 +219,7 @@ dl.rows { grid-auto-rows: auto; }  /* Contact: the address and hours are longer 
 }
 
 /* About, Services, Contact: text in a solid left column, the drawing on the right.
-   The column's right edge (min(60rem, 64vw)) is mirrored in script.js. */
+   The column's right edge (min(60rem, 64vw)) is mirrored in shared.js. */
 body:not([data-bg="city"]) .bar { background: var(--bg); border-bottom: 1px solid rgba(var(--ink-rgb), 0.14); }
 body:not([data-bg="city"]) main {
   width: min(60rem, 64vw);
@@ -253,15 +249,15 @@ body:not([data-bg="city"]) main { display: flex; flex-direction: column; padding
 .art .hit { fill: transparent; stroke: none; pointer-events: all; }
 /* floor bands: invisible until animated, so reduced motion keeps the still drawing */
 .art .fl { fill: var(--accent); fill-opacity: 0; stroke: none; }
-/* the survey staff tick is hidden until script.js lights it (the sight line itself is animated there) */
+/* the survey staff tick is hidden until contact.js lights it (the sight line itself is animated there) */
 .art .tick { stroke-opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .art .ring { transform-box: fill-box; transform-origin: center; animation: art-ring 5s linear infinite; }
 }
-/* same size and fade as the big pin's ring in script.js: radius 6 to 30, opacity 0.5 * (1 - phase)^1.5 (divided by the 0.85 stroke opacity) */
+/* same size and fade as the big pin's ring in contact.js: radius 6 to 30, opacity 0.5 * (1 - phase)^1.5 (divided by the 0.85 stroke opacity) */
 @keyframes art-ring { 0% { transform: scale(0.6); opacity: 0.59; } 25% { transform: scale(1.2); opacity: 0.38; } 50% { transform: scale(1.8); opacity: 0.21; } 75% { transform: scale(2.4); opacity: 0.07; } 100% { transform: scale(3); opacity: 0; } }
 /* only the orange parts move; the grey outlines stay still. One 10 s loop for all (the pin pulse is 5 s, half of it);
-   the dashes and the wave travel the same distance per second (3.6 units). script.js locks them to the page clock. */
+   the dashes and the wave travel the same distance per second (3.6 units). shared.js locks them to the page clock. */
 @media (prefers-reduced-motion: no-preference) {
   .art .up { animation: art-up 10s linear infinite; }
   .art .hang { animation: art-hang 10s ease-in-out infinite backwards; animation-delay: var(--d, 0s); }
@@ -287,7 +283,7 @@ body:not([data-bg="city"]) main { display: flex; flex-direction: column; padding
 @keyframes art-stick { 0%, 25%, 100% { transform: rotate(0); } 42% { transform: rotate(-6deg); } 58%, 72% { transform: rotate(16deg); } 90% { transform: rotate(0); } }
 @keyframes art-hook { 0%, 98%, 100% { transform: translateY(0); } 40%, 58% { transform: translateY(22px); } }
 
-/* pointer reactions on the drawings (a mouse, or a finger dragged across them; script.js, switched off for reduced motion) */
+/* pointer reactions on the drawings (a mouse, or a finger dragged across them; in about.js, services.js and contact.js, switched off for reduced motion) */
 .art svg { touch-action: pan-y; }
 .art .ov > * { transition: opacity 0.2s; }
 .art .ovl { stroke: var(--accent); stroke-opacity: 0.9; }

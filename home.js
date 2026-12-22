@@ -1,4 +1,4 @@
-import { reduce, el, r1, rng, hash, seg, lights, aim, glide, route, dots, drive, spread, W, H, start } from './shared.js?v=33';
+import { reduce, el, r1, rng, hash, seg, lights, aim, glide, route, dots, drive, spread, W, H, ptr, start } from './shared.js?v=33';
 
 // Home: isometric wireframe city
 function city(L) {
@@ -184,6 +184,12 @@ function city(L) {
 
 let scene = null;
 start(city, s => { scene = s; });
+
+// A mouse that rests for 4 seconds lets go of the drawing, so it drifts on its own again; the next move takes it back.
+if (!reduce) {
+  let timer = 0;
+  window.addEventListener('pointermove', () => { clearTimeout(timer); timer = setTimeout(() => { ptr.on = false; }, 4000); }, { passive: true });
+}
 
 // Home: a tap or click on an empty lot grows a building there (not over the text, the header or any link or button)
 if (!reduce) {

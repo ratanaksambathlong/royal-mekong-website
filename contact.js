@@ -1,4 +1,4 @@
-import { svg, reduce, el, r1, r2, rng, lights, aim, glide, follow, grip, route, dots, drive, W, H, VX, touched, bar, start, foot } from './shared.js?v=35';
+import { svg, reduce, el, r1, r2, rng, lights, aim, glide, route, dots, drive, W, H, VX, touched, bar, start, foot } from './shared.js?v=36';
 
 // Contact: stylized street map. Not to scale.
 function location(L0) {
@@ -764,8 +764,8 @@ if (!reduce && foot) {
   const { art, clamp, pt } = foot, sight = art.querySelector('.sight'), tick = art.querySelector('.tick');
   const X0 = 160, X1 = 420, Y0 = 84;
   const ease = (u) => u * u * (3 - 2 * u);
-  const SL = { y: Y0, w: 0, t: 0 };
-  let near = false, wasNear = false, held = 0, py = Y0, curY = Y0, raf = 0, prev = 0, age = 0, shown = !('IntersectionObserver' in window);   // age: ms since the drawing started
+  const SL = {};
+  let w = 0, near = false, wasNear = false, py = Y0, sy = Y0, curY = Y0, raf = 0, prev = 0, age = 0, shown = !('IntersectionObserver' in window);   // w: how much the pointer has taken over, 0 to 1. age: ms since the drawing started
   if (!shown) new IntersectionObserver((e) => { shown = e[e.length - 1].isIntersecting; }, { threshold: 0.5 }).observe(art);   // wait until half of it can be seen
   window.addEventListener('pointermove', (e) => {
     const p = pt(e);
@@ -782,14 +782,13 @@ if (!reduce && foot) {
     const up = (from, len) => ease(clamp((age - from) / len, 0, 1));
     const P = up(0, 4500), sway = up(4500, 1000), lit = up(5000, 600) - up(7000, 800);
     const idleY = Y0 + 6 * Math.sin(now * Math.PI / 2500) * sway;
-    if (near && !wasNear) { SL.y = curY; SL.w = 1; SL._vw = 0; held = 0; }   // taken over from where the line is, so nothing jumps
+    if (near && !wasNear) sy = curY;
     wasNear = near;
-    if (near) { held += dt; follow(SL, 'y', py, dt, grip(held)); }     // keeps up with the pointer
-    else glide(SL, 'w', 0, dt, 0.0007, 0.000004, 0.004);              // and goes back slowly
-    glide(SL, 't', near ? 1 : 0, dt, 0.004, 0.00002, 0.008);
-    const w = SL.w, sy = SL.y;                                        // w: how much the pointer has taken over, 0 to 1
+    SL.y = sy; SL.w = w;
+    glide(SL, 'y', py, dt, 260, 0.12); sy = SL.y;
+    glide(SL, 'w', near ? 1 : 0, dt, near ? 350 : 1000, near ? 0.002 : 0.0007); w = SL.w;
     const y = curY = idleY + (sy - idleY) * w;
-    const tk = P < 1 ? 0 : lit + (1 - lit) * SL.t;
+    const tk = P < 1 ? 0 : lit + (1 - lit) * w;
     sight.setAttribute('d', `M${X0} ${Y0}L${(X0 + (X1 - X0) * P).toFixed(1)} ${(Y0 + (y - Y0) * P).toFixed(1)}`);
     const i = Math.round((clamp(y, 80, 170) - 80) / 10);                  // the staff tick nearest to where the line points
     tick.setAttribute('d', `M420 ${80 + i * 10}h${i % 2 ? 5 : 8}`);

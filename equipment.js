@@ -1,16 +1,9 @@
-import { reduce, el, r1, seg, lights, aim, glide, W, H, VX, ptr, start } from './shared.js?v=35';
+import { reduce, el, r1, seg, lights, aim, glide, W, H, VX, ptr, start } from './shared.js?v=36';
 
 // Equipment: a construction site seen from above. A haul road loops round a building going up; a tower
 // crane (always orange) swings over it and follows the pointer; dump trucks and a water tanker drive the
 // loop, an excavator swings its arm and a roller works a lane in the yard by the gate.
 function worksite(L) {
-  // how fast a machine may turn (radians a ms): slowly to a pointer that rests, and as fast as the pointer itself when that circles round it
-  const pace = (o, to, held, dt, slow, fast) => {
-    const was = held && o._held ? o._to : to, d = Math.abs(Math.atan2(Math.sin(to - was), Math.cos(to - was)));
-    if (!held || !o._held) o._rate = 0;
-    o._held = held; o._to = to; o._rate += (d / dt - o._rate) * (1 - Math.exp(-dt / (d / dt > o._rate ? 60 : 350)));
-    return Math.min(fast, Math.max(slow, o._rate * 2));
-  };
   const s = Math.max(0.9, Math.min(1.3, (W - VX) / 520));
   const left = VX + 26, right = W - 26, top = 122, bot = H - 26, aw = right - left;
   const hw = 12 * s, cr = 26 * s, R = cr + hw, ir = cr - hw;
@@ -126,9 +119,9 @@ function worksite(L) {
     if (dt) {
       // eased with a speed limit and a gentle start and stop, so it never snaps (also when the pointer leaves)
       let dth = th - CR.a; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
-      const v = pace(CR, th, held, dt, 0.0005, 0.003);
-      glide(CR, 'a', CR.a + dth, dt, held ? v : 0.00026, held ? v / 250 : 0.0000008, held ? 0.008 : 0.003);
-      glide(CR, 'q', tq, dt, held ? 0.0012 : 0.00015, held ? 0.000006 : 0.0000006, held ? 0.008 : 0.003);
+      glide(CR, 'a', CR.a + dth, dt, held ? 700 : 1000, held ? 0.0005 : 0.00026);   // a tower crane turns slowly: 29 degrees a second at most, 15 when let go
+      glide(CR, 'q', tq, dt, held ? 700 : 1000, held ? 0.0003 : 0.00015);
+      CR.q = Math.max(0.3, Math.min(0.95, CR.q));                  // the trolley never leaves the arm
       cTh = CR.a; cQ = CR.q;
     } else { cTh = CR.a = th; cQ = CR.q = tq; CR._va = CR._vq = 0; }
     const [tx, ty] = reach(cTh, J);
@@ -164,8 +157,7 @@ function worksite(L) {
       let a = -0.6 + 0.9 * Math.sin(t * 0.0004);
       const held = ptr.on && Math.hypot(ptr.x - ex, ptr.y - ey) < 190;
       if (held) a = Math.atan2(ptr.y - ey, ptr.x - ex);
-      let d = a - EX.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const v = pace(EX, a, held, dt || 16.7, 0.0007, 0.003);
-      glide(EX, 'a', EX.a + d, dt || 16.7, held ? v : 0.00035, held ? v / 250 : 0.0000012, held ? 0.008 : 0.003); eA = EX.a;
+      let d = a - EX.a; d = Math.atan2(Math.sin(d), Math.cos(d)); glide(EX, 'a', EX.a + d, dt || 16.7, held ? 600 : 900, held ? 0.0007 : 0.00035); eA = EX.a;
     } else eA = EX.a = -0.6;
     exg.setAttribute('transform', `translate(${r1(ex)} ${r1(ey)}) rotate(${r1(eA * 180 / Math.PI)})`);
     const len = rl1 - rl0, u = live ? ((t * 0.02 * s) / len) % 2 : 0.3, f = u < 1 ? u : 2 - u;

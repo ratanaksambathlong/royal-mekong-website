@@ -1,4 +1,4 @@
-import { reduce, el, r1, rng, hash, seg, lights, aim, glide, route, dots, drive, spread, W, H, ptr, start } from './shared.js?v=36';
+import { reduce, el, r1, rng, hash, seg, lights, aim, glide, route, dots, drive, spread, W, H, ptr, start } from './shared.js?v=37';
 
 // Home: isometric wireframe city
 function city(L) {

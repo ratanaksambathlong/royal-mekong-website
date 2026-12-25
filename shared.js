@@ -261,11 +261,31 @@ function applyTheme() {
   themeMetas.forEach(m => m.setAttribute('content', dark ? '#0b1530' : '#ffffff'));
   if (scene && scene.restyle) scene.restyle();
 }
-themeBtn.addEventListener('click', () => {
-  const next = isDark() ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch (e) {}
+// pressing the button cross-fades the whole page at once (header, text, drawings, map); with reduced motion, or in a
+// browser without view transitions, it switches at once
+let want = null, fades = 0;                                    // want: the choice not yet put on screen
+const setTheme = () => {
+  if (!want) return;
+  document.documentElement.dataset.theme = want;
+  want = null;
   applyTheme();
+};
+themeBtn.addEventListener('click', () => {
+  want = (want ? want === 'dark' : isDark()) ? 'light' : 'dark';   // quick presses count from the last one, not from what is on screen
+  try { localStorage.setItem('theme', want); } catch (e) {}
+  if (!document.startViewTransition || reduce || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setTheme(); return; }
+  const root = document.documentElement;
+  root.classList.add('theme-fade');
+  fades++;
+  const t = document.startViewTransition(setTheme);
+  t.ready.catch(() => {});                                     // a second press cuts the running fade short
+  t.finished.finally(() => { if (!--fades) root.classList.remove('theme-fade'); });
+});
+// while a fade runs the browser does not let a press reach the button itself, so catch a press on its spot here
+document.addEventListener('click', e => {
+  if (!fades || themeBtn.contains(e.target)) return;
+  const r = themeBtn.getBoundingClientRect();
+  if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) themeBtn.click();
 });
 darkQuery.addEventListener('change', applyTheme);
 

@@ -1,4 +1,4 @@
-import { svg, reduce, el, r1, r2, rng, lights, aim, glide, route, dots, drive, W, H, VX, touched, bar, start, foot } from './shared.js?v=36';
+import { svg, reduce, el, r1, r2, rng, lights, aim, glide, route, dots, drive, W, H, VX, touched, bar, start, foot } from './shared.js?v=37';
 
 // Contact: stylized street map. Not to scale.
 function location(L0) {

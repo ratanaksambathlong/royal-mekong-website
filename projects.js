@@ -1,4 +1,4 @@
-import { reduce, el, r1, seg, glide, route, dots, drive, W, H, VX, start, foot } from './shared.js?v=36';
+import { reduce, el, r1, seg, glide, route, dots, drive, W, H, VX, start, foot } from './shared.js?v=37';
 
 // Projects: a road drawn the way a site plan shows it (plan above, long section below), with a section line that follows the pointer
 function alignment(L) {

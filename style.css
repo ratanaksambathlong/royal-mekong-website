@@ -597,3 +597,12 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .notice, .notice * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* headings and labels share their lines evenly, so no single word or number is left on its own */
 h1, h2, .rows dt, .facts dt { text-wrap: balance; }
+
+/* ---- light / dark: a short cross-fade when the button is pressed (shared.js) ---- */
+html.theme-fade #bg *, html.theme-fade .art *, html.theme-fade .bar { transition: none !important; }   /* nothing changes colour late */
+html.theme-fade .bar { view-transition-name: none; }                                               /* header fades as part of the page */
+html.theme-fade::view-transition { pointer-events: none; }                                            /* the button stays pressable */
+html.theme-fade::view-transition-old(root), html.theme-fade::view-transition-old(site-header) { animation: theme-out 0.3s ease-in-out both; mix-blend-mode: plus-lighter; }
+html.theme-fade::view-transition-new(root), html.theme-fade::view-transition-new(site-header) { animation: theme-in 0.3s ease-in-out both; mix-blend-mode: plus-lighter; }
+@keyframes theme-out { to { opacity: 0; } }
+@keyframes theme-in { from { opacity: 0; } }

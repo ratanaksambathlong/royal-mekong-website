@@ -1,4 +1,4 @@
-import { reduce, el, r1, seg, lights, aim, glide, W, H, VX, ptr, start } from './shared.js?v=36';
+import { reduce, el, r1, seg, lights, aim, glide, W, H, VX, ptr, start } from './shared.js?v=37';
 
 // Equipment: a construction site seen from above. A haul road loops round a building going up; a tower
 // crane (always orange) swings over it and follows the pointer; dump trucks and a water tanker drive the

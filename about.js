@@ -1,4 +1,4 @@
-import { reduce, el, r1, rng, seg, glide, W, H, VX, start, foot } from './shared.js?v=36';
+import { reduce, el, r1, rng, seg, glide, W, H, VX, start, foot } from './shared.js?v=37';
 
 // About: blueprint elevation with a section line that follows the pointer
 function blueprint(L) {

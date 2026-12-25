@@ -1,8 +1,8 @@
-// The "under construction" notice, shown the first time someone opens the site in a browser, on whichever page that is.
-// To show it again to everyone after changing the words, change KEY. When the site is finished: delete this file, its line in the 5 pages and its block in style.css.
-const KEY = 'notice-1';
+// The "under construction" notice, shown every time the site is opened in a fresh tab, on whichever page that is. Once closed it stays away in that tab,
+// also after a refresh or on the other pages. When the site is finished: delete this file, its line in the 5 pages and its block in style.css.
+const KEY = 'notice';
 let seen = false;
-try { seen = localStorage.getItem(KEY) === 'seen'; } catch (e) {}
+try { seen = sessionStorage.getItem(KEY) === 'seen'; } catch (e) {}
 if (!seen && window.HTMLDialogElement) {
   const d = document.createElement('dialog');
   d.className = 'notice';
@@ -30,7 +30,7 @@ if (!seen && window.HTMLDialogElement) {
 <g class="cap"><text x="152" y="272.5" text-anchor="middle" dominant-baseline="central">Projects</text><text x="152" y="232.5" text-anchor="middle" dominant-baseline="central">Photographs</text><text x="152" y="192.5" text-anchor="middle" dominant-baseline="central">News</text><text x="248" y="225" dominant-baseline="central">Still</text><text x="248" y="239" dominant-baseline="central">to come</text><text x="248" y="365" dominant-baseline="central">Online</text><text x="248" y="379" dominant-baseline="central">now</text></g>
 </svg></div>`;
   d.addEventListener('close', () => {
-    try { localStorage.setItem(KEY, 'seen'); } catch (e) {}
+    try { sessionStorage.setItem(KEY, 'seen'); } catch (e) {}
     document.documentElement.classList.remove('locked');
     d.remove();
   });

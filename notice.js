@@ -29,14 +29,27 @@ if (!seen && window.HTMLDialogElement) {
 <g class="swing"><path class="acc cable" d="M372 16V56"/><rect class="acc hook" x="368" y="56" width="8" height="7"/></g></g>
 <g class="cap"><text x="152" y="272.5" text-anchor="middle" dominant-baseline="central">Projects</text><text x="152" y="232.5" text-anchor="middle" dominant-baseline="central">Photographs</text><text x="152" y="192.5" text-anchor="middle" dominant-baseline="central">News</text><text x="248" y="225" dominant-baseline="central">Still</text><text x="248" y="239" dominant-baseline="central">to come</text><text x="248" y="365" dominant-baseline="central">Online</text><text x="248" y="379" dominant-baseline="central">now</text></g>
 </svg></div>`;
+  // it leaves as softly as it came
+  const leave = (e) => { e.preventDefault(); if (d.classList.contains('out')) return; d.style.opacity = getComputedStyle(d).opacity; d.classList.add('out'); setTimeout(() => d.close(), 320); };
+  d.addEventListener('submit', leave);
+  d.addEventListener('cancel', leave);
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape') leave(e); });   // Esc before any click would otherwise close it at once
   d.addEventListener('close', () => {
     try { sessionStorage.setItem(KEY, 'seen'); } catch (e) {}
     document.documentElement.classList.remove('locked');
     d.remove();
   });
-  document.body.append(d);
-  document.documentElement.classList.add('locked');
-  d.showModal();
-  d.focus();                                   // on the notice itself, so it opens at the top and is read out from the start
-  d.scrollTop = 0;
+  const show = () => {
+    document.body.append(d);
+    document.documentElement.classList.add('locked');
+    d.showModal();
+    d.focus();                                   // on the notice itself, so it opens at the top and is read out from the start
+    d.scrollTop = 0;
+  };
+  // the page is seen first, then the notice fades in (style.css). In a tab opened in the background it waits until someone looks at it.
+  const wait = () => {
+    if (document.hidden) document.addEventListener('visibilitychange', wait, { once: true });
+    else setTimeout(() => (document.hidden ? wait() : show()), 600);
+  };
+  wait();
 }

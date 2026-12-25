@@ -499,9 +499,13 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 }
 @media (max-width: 720px) and (max-height: 620px) { .notice-art { display: none; } }
 @media (max-width: 380px) { .notice dl > div { grid-template-columns: 1fr; } .notice button { gap: 12px; font-size: 16px; } }
+/* it arrives softly: the page behind pales, and the notice settles into place a moment later. With reduced motion it only fades */
+.notice { animation: notice-fade 0.5s ease both; }
+.notice::backdrop { animation: notice-fade 0.8s ease-in-out both; }
 @media (prefers-reduced-motion: no-preference) {
-  .notice { animation: notice-in 0.7s cubic-bezier(.2, .7, .2, 1) both; }
-  .notice::backdrop { animation: notice-fade 0.7s ease both; }
+  .notice { animation: notice-in 0.8s cubic-bezier(.25, .6, .3, 1) 0.2s both; }
 }
-@keyframes notice-in { from { opacity: 0; transform: translateY(14px); } }
+.notice.out, .notice.out::backdrop { animation: notice-out 0.32s ease both; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes notice-fade { from { opacity: 0; } }
+@keyframes notice-out { to { opacity: 0; } }

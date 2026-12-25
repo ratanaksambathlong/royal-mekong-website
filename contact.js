@@ -507,7 +507,7 @@ function location(L0) {
   el('path', { d: `M${r1(cm)} ${r1(cy)}L${r1(cm - 4.9)} ${r1(cy - 9.5)}A5.5 5.5 0 1 1 ${r1(cm + 4.9)} ${r1(cy - 9.5)}Z`, class: 'solid' }, m);
   el('circle', { cx: r1(cm), cy: r1(hole), r: 2, class: 'hole' }, m);
   const t = el('text', { 'dominant-baseline': 'central', 'fill-opacity': 0.85 }, m);
-  t.textContent = 'Head office';
+  t.textContent = 'Head Office';
   // Label placement: the label stays beside its pin, preferably to the upper right. All the linework is gathered as segments and each nearby spot is tested against it:
   // a spot that touches nothing gets no halo; otherwise the least crossed spot gets a slim halo so the text stays readable.
   const segs = nameSegs.slice();

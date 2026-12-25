@@ -367,7 +367,7 @@ body:not([data-bg="city"]) main { display: flex; flex-direction: column; padding
   body:not([data-bg="city"]) main { padding-top: clamp(128px, 8vw, 168px); }
 }
 
-/* marks the whole site as under construction: a small tag beside the logo and name */
+/* marks the whole site as under development: a small tag beside the logo and name */
 .brand .wip {
   align-self: stretch; display: flex; align-items: center; text-align: left;   /* as tall as the two-line name */
   margin-left: 0.9em; padding: 0 0.6em 0 0.7em;   /* a little less on the right: the last letter's spacing is already there */
@@ -445,7 +445,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .rows .ct:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 /* ==== end text is not for copying ==== */
 
-/* the "under construction" notice on the first visit (notice.js), laid out like a page: text on the left, a drawing on grid paper on the right. Delete this block with it */
+/* the "under development" notice on the first visit (notice.js), laid out like a page: text on the left, a drawing on grid paper on the right. Delete this block with it */
 .notice {
   margin: auto; width: min(940px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto;
   background: var(--bg); color: var(--ink);
@@ -509,3 +509,49 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 @keyframes notice-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes notice-fade { from { opacity: 0; } }
 @keyframes notice-out { to { opacity: 0; } }
+
+/* ---- section labels, registrations, projects and places (About and Projects) ---- */
+.sub { margin-top: clamp(40px, 7vh, 72px); max-width: 56rem; font-weight: 400; font-size: 11px; line-height: 1.5; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.sub + .rows { margin-top: 12px; }
+.reg dt, .proj dt { font-size: clamp(18px, 1.7vw, 23px); }
+.reg dd { color: var(--muted); }
+.proj dd span { display: block; margin-top: 2px; color: var(--muted); }
+.places { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr)); gap: 0 32px; margin-top: 12px; max-width: 56rem; }
+.places li { padding: 11px 0; border-top: 1px solid rgba(var(--ink-rgb), 0.14); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.4; }
+.note { margin-top: 20px; max-width: 38em; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.6; color: var(--muted); }
+.note a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.note a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  main > :nth-child(n+4) { animation-delay: 0.5s; }
+}
+
+/* ---- six menu links: below wide screens the header tightens so the links and the light/dark button always fit ---- */
+@media (min-width: 721px) and (max-width: 1599px) {
+  .bar nav { gap: 6px clamp(14px, 1.7vw, 28px); margin-right: 4px; }
+  .bar nav a { font-size: clamp(14px, 1.3vw, 19px); white-space: nowrap; }
+  .brand { font-size: clamp(14px, 1.55vw, 25px); letter-spacing: 0.12em; gap: clamp(8px, 0.9vw, 14px); }
+  .logo { width: clamp(26px, 2.9vw, 48px); }
+  .brand i { font-size: clamp(8px, 0.82vw, 13px); letter-spacing: 0.13em; }
+}
+@media (min-width: 721px) and (max-width: 1023px) {
+  .bar { padding-left: clamp(16px, 3vw, 32px); padding-right: 8px; }
+  /* logo, name and the under development tag stack as they do on a phone, so the six links have room */
+  .brand { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; font-size: 14px; }
+  .brand .logo { grid-row: span 2; }
+  .brand i { margin-top: 2px; font-size: 7.5px; letter-spacing: 0.05em; }
+  .brand .wip { grid-column: 2; align-self: auto; justify-self: start; margin: 4px 0 0; padding: 1px 6px; font-size: 8.5px; }
+  .brand .wip br { display: none; }
+  .bar nav { gap: 6px 12px; margin-right: 0; }
+}
+/* short screens (a phone on its side): the menu list scrolls instead of running under the header */
+@media (max-width: 720px) and (max-height: 640px) {
+  .bar nav { justify-content: flex-start; overflow-y: auto; gap: 8px; padding-top: 76px; padding-bottom: 20px; }
+  .bar nav a { flex: none; font-size: 24px; }
+}
+/* small phones: a shorter drawing keeps the notice's button in view */
+@media (max-width: 720px) and (max-height: 700px) {
+  .notice-art svg { height: clamp(120px, 22vh, 150px); }
+}
+@media (max-width: 720px) and (max-height: 660px) {
+  .notice-art svg { height: clamp(100px, 18vh, 130px); }
+}

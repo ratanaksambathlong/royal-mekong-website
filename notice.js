@@ -13,7 +13,7 @@ if (!seen && window.HTMLDialogElement) {
   // Above them the frame is left open and fades out, so the named floors do not read as the whole list.
   d.innerHTML = `<div class="notice-text">
 <h2 id="notice-title">Website Under Development</h2>
-<p id="notice-text">Thank you for visiting. Our website is still being developed and is not yet in its final form.</p>
+<p id="notice-text">Thank you for visiting. We are currently developing this website, and its content may be revised as work progresses.</p>
 <dl>
 <div><dt>Preliminary</dt><dd>Layout, illustrations and text</dd></div>
 <div><dt>To Follow</dt><dd>Photography, company news and further material</dd></div>
